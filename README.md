@@ -39,10 +39,23 @@ Optional parser backend:
 ```bash
 python -m pip install "paperlens[parse-pymupdf]"
 PYTHONPATH=src python -m paperlens parse --paper PL-2026-0001 --backend pymupdf
+
+python -m pip install "paperlens[parse-docling]"
+PYTHONPATH=src python -m paperlens parse --paper PL-2026-0001 --backend docling
 ```
 
-LLM-backed reading uses an OpenAI-compatible API configured by environment
-variables:
+LLM-backed reading uses an OpenAI-compatible API. For a local OpenAI-compatible
+server such as Ollama or LM Studio, API keys are optional:
+
+```bash
+export PAPERLENS_LLM_PROVIDER="local-openai"
+export PAPERLENS_LLM_MODEL="..."
+export PAPERLENS_LLM_BASE_URL="http://localhost:11434/v1"
+PYTHONPATH=src python -m paperlens llm check
+PYTHONPATH=src python -m paperlens read --paper PL-2026-0001 --mode standard --generator llm
+```
+
+For remote OpenAI-compatible providers, configure a key:
 
 ```bash
 export PAPERLENS_LLM_MODEL="..."

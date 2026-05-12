@@ -69,7 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     parse_parser.add_argument("--paper", required=True, help="Paper ID to parse.")
     parse_parser.add_argument(
         "--backend",
-        choices=["auto", "basic", "pymupdf"],
+        choices=["auto", "basic", "pymupdf", "docling"],
         default="auto",
         help="Parser backend to use.",
     )

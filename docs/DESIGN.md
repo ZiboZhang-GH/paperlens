@@ -15,6 +15,19 @@ The core owns:
 Adapters own workspace-specific writes, such as project wiki updates or shared
 knowledge promotion.
 
+## Parser Backends
+
+Parser backends are optional. The core package keeps a standard-library fallback
+for smoke tests and clear failure behavior.
+
+- `basic`: low-fidelity PDF byte fallback.
+- `pymupdf`: optional fast local parser.
+- `docling`: optional structured document parser.
+
+Docling is preferred as the next high-quality backend because it provides a
+general document conversion API and export methods while keeping PaperLens core
+decoupled from private workspace assumptions.
+
 ## Depths and Profiles
 
 Depths control how much reading output is generated:
@@ -47,3 +60,13 @@ strict_latest_on_submission_review: true
 Rubric refresh must use official or allowlisted sources and must not upload
 confidential manuscript text.
 
+## LLM Backends
+
+LLM-backed reading uses OpenAI-compatible chat completions.
+
+- `openai-compatible`: remote provider mode, requires an API key.
+- `local-openai`: local provider mode, does not require an API key and defaults
+  to `http://localhost:11434/v1`.
+
+Other providers should be added as adapters rather than hard-coded into report
+generation.

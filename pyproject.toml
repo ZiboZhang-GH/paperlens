@@ -33,6 +33,9 @@ dev = [
 parse-pymupdf = [
   "pymupdf>=1.24",
 ]
+parse-docling = [
+  "docling>=2.0",
+]
 
 [project.scripts]
 paperlens = "paperlens.cli:main"

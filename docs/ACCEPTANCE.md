@@ -140,7 +140,9 @@ Pass criteria:
 - `quality_report.json` or `QUALITY_REPORT.md` records parser status.
 - Parser failures are captured as structured errors, not tracebacks.
 
-Current status: implemented with low-fidelity standard-library fallback.
+Current status: implemented with low-fidelity standard-library fallback plus
+optional `pymupdf` and `docling` parser backends. Optional backends fail with
+clear setup errors when not installed.
 
 ## Stage 4: Quick Mode
 
@@ -169,8 +171,9 @@ Pass criteria:
 - The report marks unavailable evidence as `not found` or `unclear`.
 
 Current status: implemented with offline extractive generator. LLM-backed quick
-reading has an OpenAI-compatible interface but requires user-provided
-`PAPERLENS_LLM_MODEL` and `PAPERLENS_LLM_API_KEY`.
+reading has an OpenAI-compatible interface. Remote providers require
+`PAPERLENS_LLM_MODEL` and `PAPERLENS_LLM_API_KEY`; local OpenAI-compatible
+servers can use `PAPERLENS_LLM_PROVIDER=local-openai` without an API key.
 
 ## Stage 5: Standard Six-Section Report
 
@@ -207,7 +210,7 @@ Pass criteria:
 
 Current status: implemented as six-section offline scaffold. True six-call LLM
 generation has an OpenAI-compatible interface but has not been accepted without
-provider credentials.
+an active local or remote model endpoint.
 
 ## Stage 6: Local Index and Comparison
 

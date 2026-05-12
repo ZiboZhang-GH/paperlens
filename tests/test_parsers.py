@@ -35,3 +35,16 @@ def test_parse_paper_reports_missing_pymupdf_backend(tmp_path):
     assert result.status in {"ok", "error"}
     if result.status == "error":
         assert "PyMuPDF is not installed" in result.warnings[0]
+
+
+def test_parse_paper_reports_missing_docling_backend(tmp_path):
+    pdf = tmp_path / "sample.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n(Hello from a minimal sample paper body.)\n")
+    library = tmp_path / "library"
+    record, _ = ingest_pdf(library, pdf=pdf, title="Sample Paper")
+
+    result = parse_paper(library, record, backend="docling")
+
+    assert result.status in {"ok", "error"}
+    if result.status == "error":
+        assert "Docling is not installed" in result.warnings[0]

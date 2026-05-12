@@ -25,7 +25,10 @@ def load_llm_config() -> LLMConfig:
     provider = os.getenv("PAPERLENS_LLM_PROVIDER", "openai-compatible")
     model = os.getenv("PAPERLENS_LLM_MODEL", "")
     api_key = os.getenv("PAPERLENS_LLM_API_KEY", "")
-    base_url = os.getenv("PAPERLENS_LLM_BASE_URL", "https://api.openai.com/v1")
+    default_base_url = (
+        "http://localhost:11434/v1" if provider == "local-openai" else "https://api.openai.com/v1"
+    )
+    base_url = os.getenv("PAPERLENS_LLM_BASE_URL", default_base_url)
     return LLMConfig(provider=provider, model=model, api_key=api_key, base_url=base_url.rstrip("/"))
 
 
@@ -34,24 +37,26 @@ def check_llm_config() -> dict:
     missing = []
     if not config.model:
         missing.append("PAPERLENS_LLM_MODEL")
-    if not config.api_key:
+    if config.provider != "local-openai" and not config.api_key:
         missing.append("PAPERLENS_LLM_API_KEY")
+    configured = bool(config.model) and (config.provider == "local-openai" or bool(config.api_key))
     return {
         "provider": config.provider,
         "model_configured": bool(config.model),
         "api_key_configured": bool(config.api_key),
         "base_url": config.base_url,
-        "configured": config.configured,
+        "configured": configured,
         "missing": missing,
     }
 
 
 def complete(system: str, user: str, *, max_tokens: int = 4000) -> str:
     config = load_llm_config()
-    if not config.configured:
+    status = check_llm_config()
+    if not status["configured"]:
         missing = ", ".join(check_llm_config()["missing"])
         raise RuntimeError(f"LLM is not configured; missing: {missing}")
-    if config.provider != "openai-compatible":
+    if config.provider not in {"openai-compatible", "local-openai"}:
         raise RuntimeError(f"Unsupported LLM provider: {config.provider}")
 
     payload = {
@@ -62,13 +67,13 @@ def complete(system: str, user: str, *, max_tokens: int = 4000) -> str:
         ],
         "max_tokens": max_tokens,
     }
+    headers = {"Content-Type": "application/json"}
+    if config.api_key:
+        headers["Authorization"] = f"Bearer {config.api_key}"
     request = urllib.request.Request(
         f"{config.base_url}/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {config.api_key}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
         method="POST",
     )
     try:
@@ -85,4 +90,3 @@ def complete(system: str, user: str, *, max_tokens: int = 4000) -> str:
         raise RuntimeError("LLM response did not contain choices")
     message = choices[0].get("message") or {}
     return str(message.get("content") or "")
-

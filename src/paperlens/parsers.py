@@ -26,7 +26,7 @@ class ParseResult:
 
 
 def parse_paper(library: Path, record: PaperRecord, *, backend: str = "auto") -> ParseResult:
-    if backend not in {"auto", "basic", "pymupdf"}:
+    if backend not in {"auto", "basic", "pymupdf", "docling"}:
         raise ValueError(f"unsupported parser backend: {backend}")
     paper_dir = paper_directory(library, record)
     source_manifest = paper_dir / "source" / "source_manifest.json"
@@ -70,6 +70,18 @@ def parse_paper(library: Path, record: PaperRecord, *, backend: str = "auto") ->
 
 
 def _parse_pdf(path: Path, *, backend: str) -> ParseResult:
+    if backend in {"auto", "docling"}:
+        docling_result = _try_docling(path)
+        if docling_result is not None:
+            return docling_result
+        if backend == "docling":
+            return ParseResult(
+                status="error",
+                backend="docling",
+                text="",
+                warnings=["Docling is not installed; install paperlens[parse-docling]"],
+            )
+
     if backend in {"auto", "pymupdf"}:
         pymupdf_result = _try_pymupdf(path)
         if pymupdf_result is not None:
@@ -90,6 +102,37 @@ def _parse_pdf(path: Path, *, backend: str) -> ParseResult:
     if not text:
         warnings.append("no printable text could be extracted from PDF bytes")
     return ParseResult(status=status, backend="basic-pdf-fallback", text=text, warnings=warnings)
+
+
+def _try_docling(path: Path) -> ParseResult | None:
+    try:
+        from docling.document_converter import DocumentConverter  # type: ignore[import-not-found]
+    except ImportError:
+        return None
+
+    try:
+        result = DocumentConverter().convert(path)
+        document = result.document
+        if hasattr(document, "export_to_text"):
+            text = document.export_to_text()
+        else:
+            text = document.export_to_markdown()
+    except Exception as exc:
+        return ParseResult(
+            status="error",
+            backend="docling",
+            text="",
+            warnings=[f"Docling parse failed: {exc}"],
+        )
+    text = str(text).strip()
+    if not text:
+        return ParseResult(
+            status="error",
+            backend="docling",
+            text="",
+            warnings=["Docling extracted no text"],
+        )
+    return ParseResult(status="ok", backend="docling", text=text, warnings=[])
 
 
 def _try_pymupdf(path: Path) -> ParseResult | None:
