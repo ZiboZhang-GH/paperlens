@@ -14,6 +14,7 @@ from paperlens.library import add_paper, get_paper, ingest_pdf, init_library, li
 from paperlens.llm import check_llm_config
 from paperlens.parsers import parse_paper
 from paperlens.reading import generate_reading
+from paperlens.resolvers import dumps_resolved, resolve_input
 from paperlens.rubrics import check_rubric, list_rubrics
 from paperlens.search import query_library
 from paperlens.schemas import SCHEMA_NAMES, supported_depths, supported_profiles
@@ -63,6 +64,10 @@ def build_parser() -> argparse.ArgumentParser:
     list_parser = subparsers.add_parser("list", help="List papers in a library.")
     list_parser.add_argument("--library", type=Path, default=DEFAULT_LIBRARY_DIR)
     list_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
+
+    resolve_parser = subparsers.add_parser("resolve", help="Resolve paper metadata from an input.")
+    resolve_parser.add_argument("input", help="arXiv ID/URL, DOI/URL, or title.")
+    resolve_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
 
     parse_parser = subparsers.add_parser("parse", help="Parse an ingested paper source.")
     parse_parser.add_argument("--library", type=Path, default=DEFAULT_LIBRARY_DIR)
@@ -154,6 +159,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _ingest_pdf(args)
     if args.command == "list":
         return _list_papers(args.library, as_json=args.json)
+    if args.command == "resolve":
+        return _resolve(args.input, as_json=args.json)
     if args.command == "parse":
         return _parse_paper(args.library, paper_id=args.paper, backend=args.backend, as_json=args.json)
     if args.command == "read":
@@ -230,6 +237,26 @@ def _list_papers(library: Path, *, as_json: bool) -> int:
         if record.get("doi"):
             bits.append(f"doi:{record['doi']}")
         print(" | ".join(bits))
+    return 0
+
+
+def _resolve(value: str, *, as_json: bool) -> int:
+    try:
+        paper = resolve_input(value)
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}")
+        return 2
+    if as_json:
+        print(dumps_resolved(paper), end="")
+    else:
+        print(f"Source: {paper.source}")
+        print(f"Title: {paper.title or 'not found'}")
+        print(f"arXiv: {paper.arxiv_id or 'not found'}")
+        print(f"DOI: {paper.doi or 'not found'}")
+        print(f"URL: {paper.url or 'not found'}")
+        print(f"PDF: {paper.pdf_url or 'not found'}")
+        if paper.authors:
+            print("Authors: " + ", ".join(paper.authors))
     return 0
 
 

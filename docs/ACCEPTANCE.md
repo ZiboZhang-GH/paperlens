@@ -115,6 +115,35 @@ Pass criteria:
 
 Current status: accepted.
 
+## Stage 2.5: Metadata Resolution
+
+Goal: resolve common paper identifiers before reading.
+
+Deliverables:
+
+- `paperlens resolve` command.
+- arXiv ID and URL normalization.
+- DOI and DOI URL normalization.
+- Title fallback without network access.
+- arXiv Atom API resolver.
+
+Acceptance:
+
+```bash
+PYTHONPATH=src python -m paperlens resolve 1706.03762 --json
+PYTHONPATH=src python -m paperlens resolve https://doi.org/10.1145/1234567.1234568
+PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
+```
+
+Pass criteria:
+
+- DOI and title resolution work without network access.
+- arXiv resolution returns title, authors, abstract, and PDF URL when network is
+  available.
+- Network failures return clear errors.
+
+Current status: implemented.
+
 ## Stage 3: Parser Adapter MVP
 
 Goal: extract basic text and parser quality metadata through a pluggable parser

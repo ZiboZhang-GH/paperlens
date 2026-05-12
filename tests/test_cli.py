@@ -55,6 +55,12 @@ def test_query_empty_library(capsys, tmp_path):
     assert "No matching papers" in out
 
 
+def test_resolve_doi_cli(capsys):
+    assert main(["resolve", "https://doi.org/10.1145/1234567.1234568"]) == 0
+    out = capsys.readouterr().out
+    assert "Source: doi" in out
+
+
 def test_export_missing_paper_returns_error(tmp_path, capsys):
     assert (
         main(

@@ -60,6 +60,14 @@ PYTHONPATH=src python -m paperlens llm check
 PYTHONPATH=src python -m paperlens read --paper PL-2026-0001 --mode standard --generator llm
 ```
 
+Metadata resolution:
+
+```bash
+PYTHONPATH=src python -m paperlens resolve 1706.03762
+PYTHONPATH=src python -m paperlens resolve https://doi.org/10.1145/1234567.1234568
+PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
+```
+
 For remote OpenAI-compatible providers, configure a key:
 
 ```bash
