@@ -69,6 +69,7 @@ PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
 PYTHONPATH=src python -m paperlens add --resolve 1706.03762
 PYTHONPATH=src python -m paperlens add --resolve "Attention Is All You Need"
 PYTHONPATH=src python -m paperlens add --resolve https://doi.org/10.1145/1234567.1234568 --title "Known DOI Paper"
+PYTHONPATH=src python -m paperlens read --paper PL-2026-0001 --mode deep --profile reviewer --venue ieee
 ```
 
 For remote OpenAI-compatible providers, configure a key:
@@ -98,7 +99,7 @@ Current accepted stage:
   generator.
 - Stage 6: lightweight local query with related-work context injection.
 - Stage 7: deep/profile scaffolds with confidential search exclusion.
-- Stage 8: offline rubric registry scaffold.
+- Stage 8: offline rubric registry scaffold with reviewer venue selection.
 - Stage 9: export contract for JSON, Markdown card, wiki snippet, and shared
   card.
 

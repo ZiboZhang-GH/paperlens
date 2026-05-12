@@ -104,6 +104,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Mark generated reading artifacts as confidential.",
     )
+    read_parser.add_argument("--venue", default="", help="Reviewer rubric venue or family ID.")
     read_parser.add_argument(
         "--generator",
         choices=["offline", "llm"],
@@ -304,6 +305,7 @@ def _read_paper(args: argparse.Namespace) -> int:
             profile=args.profile,
             confidential=args.confidential,
             generator=args.generator,
+            venue=args.venue,
         )
     except (KeyError, FileNotFoundError, RuntimeError, ValueError) as exc:
         print(f"Error: {exc}")

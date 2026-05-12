@@ -89,7 +89,7 @@ def test_generate_deep_reviewer_confidential_outputs_profile_artifacts(tmp_path)
     record, _ = ingest_pdf(library, pdf=pdf, title="Sample Paper")
     parse_paper(library, record)
 
-    generate_reading(library, record, mode="deep", profile="reviewer", confidential=True)
+    generate_reading(library, record, mode="deep", profile="reviewer", confidential=True, venue="ieee")
 
     paper_dir = paper_directory(library, record)
     card = json.loads((paper_dir / "cards" / "paper_card.json").read_text())
@@ -97,4 +97,7 @@ def test_generate_deep_reviewer_confidential_outputs_profile_artifacts(tmp_path)
     assert (paper_dir / "cards" / "claims.json").exists()
     assert (paper_dir / "cards" / "experiments.json").exists()
     review = (paper_dir / "report" / "07_reviewer_profile.md").read_text()
+    manifest = json.loads((paper_dir / "logs" / "read_deep_reviewer.json").read_text())
     assert "does not edit source text" in review
+    assert "IEEE Family" in review
+    assert manifest["rubric"]["rubric_id"] == "ieee"

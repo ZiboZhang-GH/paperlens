@@ -14,6 +14,7 @@ from typing import Any
 
 from paperlens.library import PaperRecord, paper_directory
 from paperlens.llm import complete
+from paperlens.rubrics import check_rubric
 from paperlens.search import query_library
 
 
@@ -43,6 +44,7 @@ def generate_reading(
     profile: str = "default",
     confidential: bool = False,
     generator: str = "offline",
+    venue: str = "",
 ) -> ReadResult:
     if mode not in {"quick", "standard", "deep"}:
         raise ValueError(f"offline generator does not support mode: {mode}")
@@ -85,6 +87,7 @@ def generate_reading(
                     profile=profile,
                     warnings=warnings,
                     confidential=confidential,
+                    venue=venue,
                 )
             )
         _write_run_manifest(
@@ -96,6 +99,7 @@ def generate_reading(
             outputs=outputs,
             warnings=warnings,
             generator="llm",
+            venue=venue,
         )
         return ReadResult(mode=mode, status="ok", outputs=outputs, warnings=warnings)
 
@@ -129,6 +133,7 @@ def generate_reading(
                 profile=profile,
                 warnings=warnings,
                 confidential=confidential,
+                venue=venue,
             )
         )
 
@@ -141,6 +146,7 @@ def generate_reading(
         outputs=outputs,
         warnings=warnings,
         generator="offline-extractive",
+        venue=venue,
     )
     return ReadResult(mode=mode, status="ok", outputs=outputs, warnings=warnings)
 
@@ -153,6 +159,7 @@ def _write_quick(
     profile: str,
     warnings: list[str],
     confidential: bool,
+    venue: str = "",
 ) -> list[str]:
     report_dir = paper_dir / "report"
     cards_dir = paper_dir / "cards"
@@ -295,6 +302,7 @@ def _write_deep(
     profile: str,
     warnings: list[str],
     confidential: bool,
+    venue: str = "",
 ) -> list[str]:
     cards_dir = paper_dir / "cards"
     report_dir = paper_dir / "report"
@@ -350,6 +358,7 @@ def _write_deep(
             evidence=evidence,
             warnings=warnings,
             confidential=confidential,
+            venue=venue,
         ),
         encoding="utf-8",
     )
@@ -453,7 +462,9 @@ def _profile_report(
     evidence: str,
     warnings: list[str],
     confidential: bool,
+    venue: str = "",
 ) -> str:
+    rubric = check_rubric(venue or "generic-conference") if profile == "reviewer" else None
     common = (
         f"# {profile.title()} Profile: {record.title}\n\n"
         f"- Paper ID: `{record.paper_id}`\n"
@@ -465,7 +476,9 @@ def _profile_report(
         f"{excerpt or 'unclear'}\n\n"
     )
     if profile == "reviewer":
+        rubric_block = _rubric_markdown(rubric)
         body = (
+            f"{rubric_block}"
             "## Simulated Review Scaffold\n\n"
             "- Summary: pending LLM-backed reviewer analysis\n"
             "- Strengths: pending\n"
@@ -523,13 +536,17 @@ def _write_run_manifest(
     outputs: list[str],
     warnings: list[str],
     generator: str,
+    venue: str = "",
 ) -> None:
+    rubric = check_rubric(venue or "generic-conference") if profile == "reviewer" else None
     manifest = {
         "schema_version": "0.1",
         "paper_id": record.paper_id,
         "mode": mode,
         "profile": profile,
         "confidential": confidential,
+        "venue": venue,
+        "rubric": rubric,
         "generator": generator,
         "generated_at": _now(),
         "outputs": outputs,
@@ -564,6 +581,19 @@ def _evidence_pointer(document: dict[str, Any]) -> str:
         return ""
     first = blocks[0]
     return f"{first.get('block_id', 'unknown')} ({first.get('type', 'text')})"
+
+
+def _rubric_markdown(rubric: dict[str, Any] | None) -> str:
+    if not rubric:
+        return ""
+    return (
+        "## Reviewer Rubric\n\n"
+        f"- Venue: `{rubric.get('venue_name', rubric.get('venue', 'unknown'))}`\n"
+        f"- Status: `{rubric.get('status', 'unknown')}`\n"
+        f"- Refresh mode: `{rubric.get('refresh_mode', 'not configured')}`\n"
+        f"- Stale after days: `{rubric.get('stale_after_days', 'not configured')}`\n"
+        f"- Message: {rubric.get('message', 'not found')}\n\n"
+    )
 
 
 def _warnings_markdown(warnings: list[str]) -> str:

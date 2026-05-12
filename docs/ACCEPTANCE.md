@@ -294,6 +294,8 @@ PYTHONPATH=src python -m paperlens read --library /tmp/paperlens-demo \
   --paper PL-YYYY-NNNN --mode deep --profile reproduction
 PYTHONPATH=src python -m paperlens read --library /tmp/paperlens-demo \
   --paper PL-YYYY-NNNN --mode deep --profile reviewer --confidential
+PYTHONPATH=src python -m paperlens read --library /tmp/paperlens-demo \
+  --paper PL-YYYY-NNNN --mode deep --profile reviewer --venue ieee
 ```
 
 Pass criteria:
@@ -302,6 +304,8 @@ Pass criteria:
 - Reviewer output diagnoses and recommends but does not edit source text by
   default.
 - Confidential output is excluded from normal related-work context.
+- Reviewer output records selected venue/rubric scaffold when `--venue` is
+  supplied.
 
 Current status: implemented as offline profile scaffolds. LLM-backed reviewer,
 reproduction, idea, and related-work analysis remain deferred.
@@ -323,17 +327,20 @@ Acceptance:
 ```bash
 PYTHONPATH=src python -m paperlens rubrics list
 PYTHONPATH=src python -m paperlens rubrics check --venue ieee
+PYTHONPATH=src python -m paperlens read --library /tmp/paperlens-demo \
+  --paper PL-YYYY-NNNN --mode deep --profile reviewer --venue ieee
 ```
 
 Pass criteria:
 
 - Cached rubric use works offline.
+- Reviewer reports and run manifests include the selected rubric scaffold.
 - Refresh does not upload manuscript text.
 - Registry updates require explicit confirmation or a documented noninteractive
   flag.
 
-Current status: implemented as offline rubric registry scaffold. Network
-refresh and official guideline diffing remain deferred.
+Current status: implemented as offline rubric registry scaffold with reviewer
+venue selection. Network refresh and official guideline diffing remain deferred.
 
 ## Stage 9: Export and Adapter Contract
 
