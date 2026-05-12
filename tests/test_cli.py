@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+from paperlens.cli import main
+
+
+def test_modes_command(capsys):
+    assert main(["modes"]) == 0
+    out = capsys.readouterr().out
+    assert "skim" in out
+    assert "reviewer" in out
+
+
+def test_schemas_command(capsys):
+    assert main(["schemas"]) == 0
+    out = capsys.readouterr().out
+    assert "paper.json" in out
+    assert "quality_report.json" in out
+
+
+def test_add_and_list_commands(tmp_path, capsys):
+    library = tmp_path / "library"
+    assert main(["add", "--library", str(library), "--title", "Attention Is All You Need"]) == 0
+    out = capsys.readouterr().out
+    assert "Added: PL-" in out
+
+    assert main(["list", "--library", str(library)]) == 0
+    out = capsys.readouterr().out
+    assert "Attention Is All You Need" in out
+
+
+def test_ingest_missing_pdf_returns_error(tmp_path, capsys):
+    missing = tmp_path / "missing.pdf"
+    assert main(["ingest", "--library", str(tmp_path / "library"), "--pdf", str(missing)]) == 2
+    out = capsys.readouterr().out
+    assert "PDF not found" in out
+
+
+def test_parse_missing_paper_returns_error(tmp_path, capsys):
+    assert main(["parse", "--library", str(tmp_path / "library"), "--paper", "PL-2099-0001"]) == 2
+    out = capsys.readouterr().out
+    assert "Paper not found" in out
+
+
+def test_read_requires_parse_first(tmp_path, capsys):
+    library = tmp_path / "library"
+    assert main(["add", "--library", str(library), "--title", "Sample Paper"]) == 0
+    assert main(["read", "--library", str(library), "--paper", "PL-2026-0001"]) == 2
+    out = capsys.readouterr().out
+    assert "run parse first" in out
+
+
+def test_query_empty_library(capsys, tmp_path):
+    assert main(["query", "attention", "--library", str(tmp_path / "library")]) == 0
+    out = capsys.readouterr().out
+    assert "No matching papers" in out
+
+
+def test_export_missing_paper_returns_error(tmp_path, capsys):
+    assert (
+        main(
+            [
+                "export",
+                "--library",
+                str(tmp_path / "library"),
+                "--paper",
+                "PL-2099-0001",
+                "--format",
+                "json",
+            ]
+        )
+        == 2
+    )
+    out = capsys.readouterr().out
+    assert "Paper not found" in out
+
+
+def test_rubrics_commands(capsys):
+    assert main(["rubrics", "list"]) == 0
+    out = capsys.readouterr().out
+    assert "ieee" in out
+
+    assert main(["rubrics", "check", "--venue", "ieee"]) == 0
+    out = capsys.readouterr().out
+    assert "available-scaffold" in out
+
+
+def test_llm_check_reports_missing_config(capsys, monkeypatch):
+    monkeypatch.delenv("PAPERLENS_LLM_MODEL", raising=False)
+    monkeypatch.delenv("PAPERLENS_LLM_API_KEY", raising=False)
+    assert main(["llm", "check"]) == 2
+    out = capsys.readouterr().out
+    assert "PAPERLENS_LLM_MODEL" in out

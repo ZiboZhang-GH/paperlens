@@ -1,0 +1,90 @@
+# PaperLens
+
+PaperLens is a planned auditable paper-reading assistant. It is designed as a
+general-purpose tool, not as a VibeResearch-specific package.
+
+The first implementation target is a local Python CLI that can:
+
+- Resolve paper inputs from a local PDF, arXiv ID, DOI, title, or URL.
+- Parse paper text and metadata through pluggable parser backends.
+- Generate `skim`, `quick`, `standard`, and later `deep` reading outputs.
+- Keep stable JSON artifacts for indexing, comparison, and adapters.
+- Export cards and snippets without writing into external workspaces directly.
+
+## Architecture
+
+PaperLens separates reading depth from analysis profile.
+
+Depths:
+
+- `skim`: decide whether a paper deserves attention.
+- `quick`: produce a compact one-page reading card.
+- `standard`: generate the six-section detailed report.
+- `deep`: add claim/evidence, formulas, experiments, reproduction, and stronger
+  comparison.
+
+Profiles:
+
+- `default`
+- `reviewer`
+- `reproduction`
+- `idea`
+- `related-work`
+
+The core package should not hard-code project wiki, shared knowledge, or private
+workspace paths. Those integrations belong in adapters.
+
+Optional parser backend:
+
+```bash
+python -m pip install "paperlens[parse-pymupdf]"
+PYTHONPATH=src python -m paperlens parse --paper PL-2026-0001 --backend pymupdf
+```
+
+LLM-backed reading uses an OpenAI-compatible API configured by environment
+variables:
+
+```bash
+export PAPERLENS_LLM_MODEL="..."
+export PAPERLENS_LLM_API_KEY="..."
+export PAPERLENS_LLM_BASE_URL="https://api.openai.com/v1"
+PYTHONPATH=src python -m paperlens llm check
+PYTHONPATH=src python -m paperlens read --paper PL-2026-0001 --mode standard --generator llm
+```
+
+## Status
+
+This repository is in early scaffold stage. Interfaces are intentionally small
+and will be stabilized around schemas before parser and LLM backends are added.
+
+Current accepted stage:
+
+- Stage 0: repository scaffold.
+- Stage 1: local library and paper record.
+- Stage 2: local PDF ingest.
+- Stage 3: parser adapter MVP with low-fidelity fallback.
+- Stage 4: quick reading scaffold with offline extractive generator.
+- Stage 5: standard six-section report scaffold with offline extractive
+  generator.
+- Stage 6: lightweight local keyword query over records and paper cards.
+- Stage 7: deep/profile scaffolds with confidential search exclusion.
+- Stage 8: offline rubric registry scaffold.
+- Stage 9: export contract for JSON, Markdown card, wiki snippet, and shared
+  card.
+
+Next target:
+
+- LLM/parser backend integration, then VibeResearch adapter.
+
+See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for staged delivery and acceptance
+criteria.
+
+## Development
+
+```bash
+python -m compileall src tests
+PYTHONPATH=src python -m paperlens --version
+PYTHONPATH=src python -m paperlens modes
+PYTHONPATH=src python -m paperlens schemas
+python -m pytest
+```
