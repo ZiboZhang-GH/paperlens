@@ -1,0 +1,86 @@
+# PaperLens Usage
+
+This guide shows the current local workflow. Commands assume a source checkout.
+
+## Install
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+```
+
+Optional parser backends:
+
+```bash
+.venv/bin/python -m pip install -e ".[parse-pymupdf]"
+.venv/bin/python -m pip install -e ".[parse-docling]"
+```
+
+## Create A Library
+
+```bash
+.venv/bin/paperlens init --library ~/PaperLensLibrary
+```
+
+## Add Papers
+
+Metadata-only:
+
+```bash
+.venv/bin/paperlens add --library ~/PaperLensLibrary --resolve 1706.03762
+.venv/bin/paperlens add --library ~/PaperLensLibrary --resolve "Attention Is All You Need"
+.venv/bin/paperlens add --library ~/PaperLensLibrary \
+  --resolve https://doi.org/10.1145/1234567.1234568 \
+  --title "Known DOI Paper"
+```
+
+Local PDF:
+
+```bash
+.venv/bin/paperlens ingest --library ~/PaperLensLibrary \
+  --pdf /path/to/paper.pdf \
+  --title "Paper Title"
+```
+
+## Parse And Read
+
+```bash
+.venv/bin/paperlens parse --library ~/PaperLensLibrary \
+  --paper PL-2026-0001 \
+  --backend auto
+
+.venv/bin/paperlens read --library ~/PaperLensLibrary \
+  --paper PL-2026-0001 \
+  --mode standard
+```
+
+Reviewer mode:
+
+```bash
+.venv/bin/paperlens read --library ~/PaperLensLibrary \
+  --paper PL-2026-0001 \
+  --mode deep \
+  --profile reviewer \
+  --venue ieee \
+  --confidential
+```
+
+## Search And Export
+
+```bash
+.venv/bin/paperlens query --library ~/PaperLensLibrary "attention mechanisms"
+
+.venv/bin/paperlens export --library ~/PaperLensLibrary \
+  --paper PL-2026-0001 \
+  --format wiki-snippet
+```
+
+Exports are content only. PaperLens core does not write into project wikis,
+shared knowledge folders, Zotero, Obsidian, or private workspaces.
+
+## Local Acceptance
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/acceptance_smoke.py
+.venv/bin/python -m pytest
+```

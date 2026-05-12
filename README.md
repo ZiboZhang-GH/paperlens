@@ -107,8 +107,9 @@ Next target:
 
 - LLM/parser backend integration, then VibeResearch adapter.
 
-See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for staged delivery and acceptance
-criteria.
+See [docs/USAGE.md](docs/USAGE.md) for the local workflow,
+[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for staged acceptance, and
+[docs/RELEASE.md](docs/RELEASE.md) for release preflight.
 
 ## Development
 
