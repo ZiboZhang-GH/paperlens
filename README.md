@@ -42,7 +42,12 @@ PYTHONPATH=src python -m paperlens parse --paper PL-2026-0001 --backend pymupdf
 
 python -m pip install "paperlens[parse-docling]"
 PYTHONPATH=src python -m paperlens parse --paper PL-2026-0001 --backend docling
+PYTHONPATH=src python -m paperlens parse --paper PL-2026-0001 --backend docling-ocr
 ```
+
+`docling` is a heavier optional extra. The normal `docling` backend disables OCR
+by default for PDFs with embedded text. Use `docling-ocr` for scanned or
+image-based PDFs; first use may download or initialize OCR/model weights.
 
 LLM-backed reading uses an OpenAI-compatible API. For a local OpenAI-compatible
 server such as Ollama or LM Studio, API keys are optional:

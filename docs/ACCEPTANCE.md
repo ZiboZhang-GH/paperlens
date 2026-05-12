@@ -141,8 +141,9 @@ Pass criteria:
 - Parser failures are captured as structured errors, not tracebacks.
 
 Current status: implemented with low-fidelity standard-library fallback plus
-optional `pymupdf` and `docling` parser backends. Optional backends fail with
-clear setup errors when not installed.
+optional `pymupdf`, `docling`, and `docling-ocr` parser backends. `docling`
+keeps OCR disabled by default; `docling-ocr` enables OCR for scanned PDFs.
+Optional backends fail with clear setup errors when not installed.
 
 ## Stage 4: Quick Mode
 

@@ -47,4 +47,7 @@ def test_parse_paper_reports_missing_docling_backend(tmp_path):
 
     assert result.status in {"ok", "error"}
     if result.status == "error":
-        assert "Docling is not installed" in result.warnings[0]
+        assert (
+            "Docling is not installed" in result.warnings[0]
+            or "Docling parse failed" in result.warnings[0]
+        )

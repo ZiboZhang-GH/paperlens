@@ -22,7 +22,9 @@ for smoke tests and clear failure behavior.
 
 - `basic`: low-fidelity PDF byte fallback.
 - `pymupdf`: optional fast local parser.
-- `docling`: optional structured document parser.
+- `docling`: optional structured document parser with OCR disabled by default.
+- `docling-ocr`: optional structured document parser with OCR enabled for
+  scanned or image-based PDFs.
 
 Docling is preferred as the next high-quality backend because it provides a
 general document conversion API and export methods while keeping PaperLens core
