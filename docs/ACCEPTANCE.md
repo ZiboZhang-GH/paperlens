@@ -126,6 +126,7 @@ Deliverables:
 - DOI and DOI URL normalization.
 - Title fallback without network access.
 - arXiv Atom API resolver.
+- `paperlens add --resolve ...` flow for resolved metadata.
 
 Acceptance:
 
@@ -133,6 +134,8 @@ Acceptance:
 PYTHONPATH=src python -m paperlens resolve 1706.03762 --json
 PYTHONPATH=src python -m paperlens resolve https://doi.org/10.1145/1234567.1234568
 PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
+PYTHONPATH=src python -m paperlens add --resolve 1706.03762
+PYTHONPATH=src python -m paperlens add --resolve "Attention Is All You Need"
 ```
 
 Pass criteria:
@@ -140,9 +143,11 @@ Pass criteria:
 - DOI and title resolution work without network access.
 - arXiv resolution returns title, authors, abstract, and PDF URL when network is
   available.
+- Resolved arXiv and title inputs can be added to the library.
+- DOI inputs can be added when a title is supplied manually.
 - Network failures return clear errors.
 
-Current status: implemented.
+Current status: accepted.
 
 ## Stage 3: Parser Adapter MVP
 

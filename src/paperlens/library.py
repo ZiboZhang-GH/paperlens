@@ -24,6 +24,9 @@ class PaperRecord:
     arxiv_id: str = ""
     doi: str = ""
     url: str = ""
+    pdf_url: str = ""
+    abstract: str = ""
+    authors: list[str] = field(default_factory=list)
     source_pdf: str = ""
     source_hash: str = ""
     created_at: str = ""
@@ -39,6 +42,9 @@ class PaperRecord:
             "arxiv_id": self.arxiv_id,
             "doi": self.doi,
             "url": self.url,
+            "pdf_url": self.pdf_url,
+            "abstract": self.abstract,
+            "authors": list(self.authors),
             "source_pdf": self.source_pdf,
             "source_hash": self.source_hash,
             "created_at": self.created_at,
@@ -55,6 +61,9 @@ class PaperRecord:
             arxiv_id=str(data.get("arxiv_id", "")),
             doi=str(data.get("doi", "")),
             url=str(data.get("url", "")),
+            pdf_url=str(data.get("pdf_url", "")),
+            abstract=str(data.get("abstract", "")),
+            authors=list(data.get("authors", [])),
             source_pdf=str(data.get("source_pdf", "")),
             source_hash=str(data.get("source_hash", "")),
             created_at=str(data.get("created_at", "")),
@@ -92,6 +101,9 @@ def add_paper(
     arxiv_id: str = "",
     doi: str = "",
     url: str = "",
+    pdf_url: str = "",
+    abstract: str = "",
+    authors: list[str] | None = None,
     tags: list[str] | None = None,
     source_pdf: str = "",
     source_hash: str = "",
@@ -122,6 +134,9 @@ def add_paper(
         arxiv_id=arxiv_id.strip(),
         doi=doi.strip(),
         url=url.strip(),
+        pdf_url=pdf_url.strip(),
+        abstract=abstract.strip(),
+        authors=authors or [],
         source_pdf=source_pdf,
         source_hash=source_hash,
         created_at=now,
@@ -147,6 +162,9 @@ def ingest_pdf(
     arxiv_id: str = "",
     doi: str = "",
     url: str = "",
+    pdf_url: str = "",
+    abstract: str = "",
+    authors: list[str] | None = None,
     copy_pdf: bool = True,
     tags: list[str] | None = None,
 ) -> tuple[PaperRecord, bool]:
@@ -165,6 +183,9 @@ def ingest_pdf(
         arxiv_id=arxiv_id,
         doi=doi,
         url=url,
+        pdf_url=pdf_url,
+        abstract=abstract,
+        authors=authors,
         tags=tags,
         source_pdf=str(pdf),
         source_hash=digest,

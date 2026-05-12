@@ -21,6 +21,24 @@ def test_add_paper_creates_record_and_deduplicates_title(tmp_path):
     assert (paper_directory(library, first) / "metadata.json").exists()
 
 
+def test_add_paper_stores_extended_metadata(tmp_path):
+    library = tmp_path / "library"
+
+    record, created = add_paper(
+        library,
+        title="Extended Metadata Paper",
+        pdf_url="https://example.org/paper.pdf",
+        abstract="A short abstract.",
+        authors=["Ada Lovelace", "Grace Hopper"],
+    )
+
+    assert created is True
+    metadata = json.loads((paper_directory(library, record) / "metadata.json").read_text())
+    assert metadata["pdf_url"] == "https://example.org/paper.pdf"
+    assert metadata["abstract"] == "A short abstract."
+    assert metadata["authors"] == ["Ada Lovelace", "Grace Hopper"]
+
+
 def test_ingest_pdf_records_source_manifest(tmp_path):
     pdf = tmp_path / "sample.pdf"
     pdf.write_bytes(b"%PDF-1.4\n% sample\n")

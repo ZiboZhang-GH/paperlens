@@ -39,10 +39,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_parser = subparsers.add_parser("add", help="Add a paper record from metadata.")
     add_parser.add_argument("--library", type=Path, default=DEFAULT_LIBRARY_DIR)
-    add_parser.add_argument("--title", required=True, help="Paper title.")
+    add_parser.add_argument("--resolve", default="", help="Resolve metadata from an arXiv ID/URL, DOI/URL, or title.")
+    add_parser.add_argument("--title", default="", help="Paper title.")
     add_parser.add_argument("--arxiv", default="", help="arXiv ID.")
     add_parser.add_argument("--doi", default="", help="DOI.")
     add_parser.add_argument("--url", default="", help="Source URL.")
+    add_parser.add_argument("--pdf-url", default="", help="PDF URL.")
+    add_parser.add_argument("--abstract", default="", help="Paper abstract.")
+    add_parser.add_argument("--author", action="append", default=[], help="Author name.")
     add_parser.add_argument("--tag", action="append", default=[], help="Tag to attach.")
     add_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
 
@@ -190,15 +194,20 @@ def _init_library(library: Path) -> int:
 
 def _add_paper(args: argparse.Namespace) -> int:
     try:
+        resolved = resolve_input(args.resolve) if args.resolve else None
+        title = args.title or (resolved.title if resolved else "")
         record, created = add_paper(
             args.library,
-            title=args.title,
-            arxiv_id=args.arxiv,
-            doi=args.doi,
-            url=args.url,
+            title=title,
+            arxiv_id=args.arxiv or (resolved.arxiv_id if resolved else ""),
+            doi=args.doi or (resolved.doi if resolved else ""),
+            url=args.url or (resolved.url if resolved else ""),
+            pdf_url=args.pdf_url or (resolved.pdf_url if resolved else ""),
+            abstract=args.abstract or (resolved.abstract if resolved else ""),
+            authors=args.author or (resolved.authors if resolved else []),
             tags=args.tag,
         )
-    except ValueError as exc:
+    except (OSError, ValueError) as exc:
         print(f"Error: {exc}")
         return 2
     return _print_record_result(record.to_dict(), created=created, as_json=args.json)

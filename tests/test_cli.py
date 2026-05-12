@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from paperlens.cli import main
 
 
@@ -26,6 +28,43 @@ def test_add_and_list_commands(tmp_path, capsys):
     assert main(["list", "--library", str(library)]) == 0
     out = capsys.readouterr().out
     assert "Attention Is All You Need" in out
+
+
+def test_add_resolve_title_command(tmp_path, capsys):
+    library = tmp_path / "library"
+
+    assert main(["add", "--library", str(library), "--resolve", "Resolved Paper Title"]) == 0
+    out = capsys.readouterr().out
+    assert "Resolved Paper Title" in out
+
+    assert main(["list", "--library", str(library), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["papers"][0]["title"] == "Resolved Paper Title"
+
+
+def test_add_resolve_doi_can_use_manual_title(tmp_path, capsys):
+    library = tmp_path / "library"
+
+    assert (
+        main(
+            [
+                "add",
+                "--library",
+                str(library),
+                "--resolve",
+                "https://doi.org/10.1145/1234567.1234568",
+                "--title",
+                "DOI Paper",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "DOI Paper" in out
+
+    assert main(["list", "--library", str(library), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["papers"][0]["doi"] == "10.1145/1234567.1234568"
 
 
 def test_ingest_missing_pdf_returns_error(tmp_path, capsys):

@@ -66,6 +66,9 @@ Metadata resolution:
 PYTHONPATH=src python -m paperlens resolve 1706.03762
 PYTHONPATH=src python -m paperlens resolve https://doi.org/10.1145/1234567.1234568
 PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
+PYTHONPATH=src python -m paperlens add --resolve 1706.03762
+PYTHONPATH=src python -m paperlens add --resolve "Attention Is All You Need"
+PYTHONPATH=src python -m paperlens add --resolve https://doi.org/10.1145/1234567.1234568 --title "Known DOI Paper"
 ```
 
 For remote OpenAI-compatible providers, configure a key:
@@ -88,6 +91,7 @@ Current accepted stage:
 - Stage 0: repository scaffold.
 - Stage 1: local library and paper record.
 - Stage 2: local PDF ingest.
+- Stage 2.5: metadata resolution and resolved add flow.
 - Stage 3: parser adapter MVP with low-fidelity fallback.
 - Stage 4: quick reading scaffold with offline extractive generator.
 - Stage 5: standard six-section report scaffold with offline extractive
