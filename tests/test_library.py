@@ -30,6 +30,9 @@ def test_add_paper_stores_extended_metadata(tmp_path):
         pdf_url="https://example.org/paper.pdf",
         abstract="A short abstract.",
         authors=["Ada Lovelace", "Grace Hopper"],
+        venue="Journal of Tests",
+        year="2025",
+        publisher="Test Publisher",
     )
 
     assert created is True
@@ -37,6 +40,9 @@ def test_add_paper_stores_extended_metadata(tmp_path):
     assert metadata["pdf_url"] == "https://example.org/paper.pdf"
     assert metadata["abstract"] == "A short abstract."
     assert metadata["authors"] == ["Ada Lovelace", "Grace Hopper"]
+    assert metadata["venue"] == "Journal of Tests"
+    assert metadata["year"] == "2025"
+    assert metadata["publisher"] == "Test Publisher"
 
 
 def test_ingest_pdf_records_source_manifest(tmp_path):
@@ -49,7 +55,9 @@ def test_ingest_pdf_records_source_manifest(tmp_path):
     assert created is True
     paper_dir = paper_directory(library, record)
     manifest = json.loads((paper_dir / "source" / "source_manifest.json").read_text())
+    metadata = json.loads((paper_dir / "metadata.json").read_text())
     assert manifest["source_type"] == "pdf"
     assert manifest["sha256"]
     assert manifest["size_bytes"] == pdf.stat().st_size
+    assert metadata["source_pdf"] == "source/paper.pdf"
     assert (paper_dir / "source" / "paper.pdf").exists()

@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -27,6 +27,9 @@ class PaperRecord:
     pdf_url: str = ""
     abstract: str = ""
     authors: list[str] = field(default_factory=list)
+    venue: str = ""
+    year: str = ""
+    publisher: str = ""
     source_pdf: str = ""
     source_hash: str = ""
     created_at: str = ""
@@ -45,6 +48,9 @@ class PaperRecord:
             "pdf_url": self.pdf_url,
             "abstract": self.abstract,
             "authors": list(self.authors),
+            "venue": self.venue,
+            "year": self.year,
+            "publisher": self.publisher,
             "source_pdf": self.source_pdf,
             "source_hash": self.source_hash,
             "created_at": self.created_at,
@@ -64,6 +70,9 @@ class PaperRecord:
             pdf_url=str(data.get("pdf_url", "")),
             abstract=str(data.get("abstract", "")),
             authors=list(data.get("authors", [])),
+            venue=str(data.get("venue", "")),
+            year=str(data.get("year", "")),
+            publisher=str(data.get("publisher", "")),
             source_pdf=str(data.get("source_pdf", "")),
             source_hash=str(data.get("source_hash", "")),
             created_at=str(data.get("created_at", "")),
@@ -104,6 +113,9 @@ def add_paper(
     pdf_url: str = "",
     abstract: str = "",
     authors: list[str] | None = None,
+    venue: str = "",
+    year: str = "",
+    publisher: str = "",
     tags: list[str] | None = None,
     source_pdf: str = "",
     source_hash: str = "",
@@ -137,6 +149,9 @@ def add_paper(
         pdf_url=pdf_url.strip(),
         abstract=abstract.strip(),
         authors=authors or [],
+        venue=venue.strip(),
+        year=year.strip(),
+        publisher=publisher.strip(),
         source_pdf=source_pdf,
         source_hash=source_hash,
         created_at=now,
@@ -165,6 +180,9 @@ def ingest_pdf(
     pdf_url: str = "",
     abstract: str = "",
     authors: list[str] | None = None,
+    venue: str = "",
+    year: str = "",
+    publisher: str = "",
     copy_pdf: bool = True,
     tags: list[str] | None = None,
 ) -> tuple[PaperRecord, bool]:
@@ -186,19 +204,41 @@ def ingest_pdf(
         pdf_url=pdf_url,
         abstract=abstract,
         authors=authors,
+        venue=venue,
+        year=year,
+        publisher=publisher,
         tags=tags,
         source_pdf=str(pdf),
         source_hash=digest,
     )
+    if not created:
+        record = _merge_ingest_metadata(
+            library,
+            record,
+            source_pdf=str(pdf),
+            source_hash=digest,
+            arxiv_id=arxiv_id,
+            doi=doi,
+            url=url,
+            pdf_url=pdf_url,
+            abstract=abstract,
+            authors=authors,
+            venue=venue,
+            year=year,
+            publisher=publisher,
+            tags=tags,
+        )
 
     paper_dir = paper_directory(library, record)
     source_dir = paper_dir / "source"
     source_dir.mkdir(parents=True, exist_ok=True)
     source_name = "paper.pdf"
     stored_path = source_dir / source_name
-    if copy_pdf and created:
+    copied = False
+    if copy_pdf and (created or not stored_path.exists()):
         shutil.copy2(pdf, stored_path)
         stored_value = str(stored_path.relative_to(paper_dir))
+        copied = True
     elif stored_path.exists():
         stored_value = str(stored_path.relative_to(paper_dir))
     else:
@@ -216,9 +256,17 @@ def ingest_pdf(
             "sha256": digest,
             "size_bytes": stat.st_size,
             "ingested_at": _now(),
-            "copied": bool(copy_pdf and created),
+            "copied": copied,
         },
     )
+    if record.source_pdf != stored_value:
+        record = replace(
+            record,
+            source_pdf=stored_value,
+            source_hash=digest,
+            updated_at=_now(),
+        )
+        _replace_record(library, record)
     return record, created
 
 
@@ -268,6 +316,50 @@ def _save_index(library: Path, records: list[PaperRecord]) -> None:
             "papers": [record.to_dict() for record in records],
         },
     )
+
+
+def _replace_record(library: Path, record: PaperRecord) -> None:
+    records = [record if item.paper_id == record.paper_id else item for item in list_papers(library)]
+    _save_index(library, records)
+    _write_json(paper_directory(library, record) / "metadata.json", record.to_dict())
+
+
+def _merge_ingest_metadata(
+    library: Path,
+    record: PaperRecord,
+    *,
+    source_pdf: str,
+    source_hash: str,
+    arxiv_id: str,
+    doi: str,
+    url: str,
+    pdf_url: str,
+    abstract: str,
+    authors: list[str] | None,
+    venue: str,
+    year: str,
+    publisher: str,
+    tags: list[str] | None,
+) -> PaperRecord:
+    merged_tags = sorted(set(record.tags + (tags or [])))
+    updated = replace(
+        record,
+        arxiv_id=record.arxiv_id or arxiv_id.strip(),
+        doi=record.doi or doi.strip(),
+        url=record.url or url.strip(),
+        pdf_url=record.pdf_url or pdf_url.strip(),
+        abstract=record.abstract or abstract.strip(),
+        authors=record.authors or authors or [],
+        venue=record.venue or venue.strip(),
+        year=record.year or year.strip(),
+        publisher=record.publisher or publisher.strip(),
+        source_pdf=source_pdf,
+        source_hash=source_hash,
+        updated_at=_now(),
+        tags=merged_tags,
+    )
+    _replace_record(library, updated)
+    return updated
 
 
 def _write_json(path: Path, data: dict[str, Any]) -> None:

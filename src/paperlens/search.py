@@ -57,7 +57,16 @@ def query_library(
 
 
 def _record_text(library: Path, record: PaperRecord) -> str:
-    parts = [record.title, record.arxiv_id, record.doi, " ".join(record.tags)]
+    parts = [
+        record.title,
+        record.arxiv_id,
+        record.doi,
+        record.venue,
+        record.year,
+        record.publisher,
+        " ".join(record.authors),
+        " ".join(record.tags),
+    ]
     card_path = paper_directory(library, record) / "cards" / "paper_card.json"
     if card_path.exists():
         try:

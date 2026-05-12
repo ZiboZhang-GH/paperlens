@@ -10,6 +10,7 @@ from typing import Sequence
 from paperlens import __version__
 from paperlens.config import DEFAULT_LIBRARY_DIR
 from paperlens.exports import EXPORT_FORMATS, export_paper
+from paperlens.fetchers import fetch_paper
 from paperlens.library import add_paper, get_paper, ingest_pdf, init_library, list_papers
 from paperlens.llm import check_llm_config
 from paperlens.parsers import parse_paper
@@ -47,6 +48,9 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument("--pdf-url", default="", help="PDF URL.")
     add_parser.add_argument("--abstract", default="", help="Paper abstract.")
     add_parser.add_argument("--author", action="append", default=[], help="Author name.")
+    add_parser.add_argument("--venue", default="", help="Publication venue.")
+    add_parser.add_argument("--year", default="", help="Publication year.")
+    add_parser.add_argument("--publisher", default="", help="Publisher.")
     add_parser.add_argument("--tag", action="append", default=[], help="Tag to attach.")
     add_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
 
@@ -64,6 +68,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="Reference the PDF instead of copying it into the library.",
     )
     ingest_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
+
+    fetch_parser = subparsers.add_parser("fetch", help="Resolve and download a remote paper PDF.")
+    fetch_parser.add_argument("input", help="arXiv ID/URL, DOI/URL, title, or direct PDF URL.")
+    fetch_parser.add_argument("--library", type=Path, default=DEFAULT_LIBRARY_DIR)
+    fetch_parser.add_argument("--title", default="", help="Override paper title.")
+    fetch_parser.add_argument("--tag", action="append", default=[], help="Tag to attach.")
+    fetch_parser.add_argument(
+        "--parse",
+        action="store_true",
+        help="Parse the paper after fetching.",
+    )
+    fetch_parser.add_argument(
+        "--read",
+        action="store_true",
+        help="Generate reading artifacts after fetching. Implies --parse.",
+    )
+    fetch_parser.add_argument(
+        "--backend",
+        choices=["auto", "basic", "pymupdf", "docling", "docling-ocr"],
+        default="auto",
+        help="Parser backend to use with --parse or --read.",
+    )
+    fetch_parser.add_argument(
+        "--mode",
+        choices=["quick", "standard", "deep"],
+        default="quick",
+        help="Reading mode to use with --read.",
+    )
+    fetch_parser.add_argument(
+        "--profile",
+        choices=supported_profiles(),
+        default="default",
+        help="Analysis profile to use with --read.",
+    )
+    fetch_parser.add_argument("--venue", default="", help="Reviewer rubric venue or family ID.")
+    fetch_parser.add_argument("--confidential", action="store_true", help="Mark reading artifacts as confidential.")
+    fetch_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
 
     list_parser = subparsers.add_parser("list", help="List papers in a library.")
     list_parser.add_argument("--library", type=Path, default=DEFAULT_LIBRARY_DIR)
@@ -162,6 +203,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _add_paper(args)
     if args.command == "ingest":
         return _ingest_pdf(args)
+    if args.command == "fetch":
+        return _fetch_paper(args)
     if args.command == "list":
         return _list_papers(args.library, as_json=args.json)
     if args.command == "resolve":
@@ -206,6 +249,9 @@ def _add_paper(args: argparse.Namespace) -> int:
             pdf_url=args.pdf_url or (resolved.pdf_url if resolved else ""),
             abstract=args.abstract or (resolved.abstract if resolved else ""),
             authors=args.author or (resolved.authors if resolved else []),
+            venue=args.venue or (resolved.venue if resolved else ""),
+            year=args.year or (resolved.year if resolved else ""),
+            publisher=args.publisher or (resolved.publisher if resolved else ""),
             tags=args.tag,
         )
     except (OSError, ValueError) as exc:
@@ -230,6 +276,71 @@ def _ingest_pdf(args: argparse.Namespace) -> int:
         print(f"Error: {exc}")
         return 2
     return _print_record_result(record.to_dict(), created=created, as_json=args.json)
+
+
+def _fetch_paper(args: argparse.Namespace) -> int:
+    try:
+        result = fetch_paper(
+            args.library,
+            args.input,
+            title=args.title,
+            tags=args.tag,
+        )
+        outputs: list[str] = []
+        parse_result = None
+        read_result = None
+        if args.parse or args.read:
+            parse_result = parse_paper(args.library, result.record, backend=args.backend)
+            if parse_result.status not in {"ok", "partial"}:
+                raise ValueError("; ".join(parse_result.warnings) or "parse failed")
+        if args.read:
+            read_result = generate_reading(
+                args.library,
+                result.record,
+                mode=args.mode,
+                profile=args.profile,
+                confidential=args.confidential,
+                venue=args.venue,
+            )
+            outputs = read_result.outputs
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}")
+        return 2
+
+    payload = {
+        "created": result.created,
+        "paper": result.record.to_dict(),
+        "pdf_url": result.pdf_url,
+        "resolved": result.resolved.to_dict(),
+        "parse": None
+        if parse_result is None
+        else {
+            "status": parse_result.status,
+            "backend": parse_result.backend,
+            "warnings": parse_result.warnings,
+        },
+        "read": None
+        if read_result is None
+        else {
+            "mode": read_result.mode,
+            "status": read_result.status,
+            "outputs": outputs,
+            "warnings": read_result.warnings,
+        },
+    }
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        action = "Fetched" if result.created else "Already exists"
+        print(f"{action}: {result.record.paper_id} | {result.record.title}")
+        print(f"PDF: {result.pdf_url}")
+        if parse_result is not None:
+            print(f"Parsed: {parse_result.status} ({parse_result.backend})")
+        if read_result is not None:
+            print(f"Generated {read_result.mode} reading")
+            for output in outputs:
+                print(f"- {output}")
+    return 0
 
 
 def _list_papers(library: Path, *, as_json: bool) -> int:

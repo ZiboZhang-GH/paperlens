@@ -57,7 +57,7 @@ def run_smoke(root: Path) -> dict[str, str]:
     pdf.write_bytes(SYNTHETIC_PDF)
 
     _run(["init", "--library", str(library)])
-    _run(["add", "--library", str(library), "--resolve", "Synthetic Metadata Only Paper"])
+    _run(["add", "--library", str(library), "--title", "Synthetic Metadata Only Paper"])
     _run(
         [
             "ingest",

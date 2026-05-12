@@ -5,6 +5,7 @@ PaperLens is split into a general core and optional external adapters.
 The core owns:
 
 - input resolution,
+- optional remote PDF fetch,
 - parser adapters,
 - stable artifacts,
 - reading modes,
@@ -72,3 +73,16 @@ LLM-backed reading uses OpenAI-compatible chat completions.
 
 Other providers should be added as adapters rather than hard-coded into report
 generation.
+
+## Metadata And Fetch
+
+Metadata resolution uses official public services where possible:
+
+- arXiv inputs use the arXiv API and Atom metadata.
+- DOI and title inputs use Crossref when available, falling back to minimal
+  local records if the network lookup fails.
+- Set `PAPERLENS_CROSSREF_MAILTO` to use Crossref's polite API pool.
+
+Remote fetch only downloads PDFs when a direct PDF URL is available from arXiv,
+Crossref metadata, or the user-provided URL. It does not bypass publisher
+access controls.

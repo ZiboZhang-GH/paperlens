@@ -30,9 +30,18 @@ Metadata-only:
 .venv/bin/paperlens add --library ~/PaperLensLibrary --resolve 1706.03762
 .venv/bin/paperlens add --library ~/PaperLensLibrary --resolve "Attention Is All You Need"
 .venv/bin/paperlens add --library ~/PaperLensLibrary \
-  --resolve https://doi.org/10.1145/1234567.1234568 \
-  --title "Known DOI Paper"
+  --resolve https://doi.org/10.1145/1234567.1234568
 ```
+
+DOI and title resolution use Crossref when available. Set
+`PAPERLENS_CROSSREF_MAILTO` to join Crossref's polite API pool:
+
+```bash
+export PAPERLENS_CROSSREF_MAILTO="you@example.org"
+```
+
+Title lookup is best-effort. PaperLens rejects weak Crossref title matches and
+falls back to the title you supplied.
 
 Local PDF:
 
@@ -40,6 +49,21 @@ Local PDF:
 .venv/bin/paperlens ingest --library ~/PaperLensLibrary \
   --pdf /path/to/paper.pdf \
   --title "Paper Title"
+```
+
+Remote PDF:
+
+```bash
+.venv/bin/paperlens fetch --library ~/PaperLensLibrary 1706.03762
+.venv/bin/paperlens fetch --library ~/PaperLensLibrary \
+  https://example.org/open-paper.pdf \
+  --title "Known Open Paper"
+
+.venv/bin/paperlens fetch --library ~/PaperLensLibrary \
+  1706.03762 \
+  --parse \
+  --read \
+  --mode standard
 ```
 
 ## Parse And Read

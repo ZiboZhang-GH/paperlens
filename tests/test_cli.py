@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 from paperlens.cli import main
+from paperlens.resolvers import ResolvedPaper
 
 
 def test_modes_command(capsys):
@@ -30,8 +31,12 @@ def test_add_and_list_commands(tmp_path, capsys):
     assert "Attention Is All You Need" in out
 
 
-def test_add_resolve_title_command(tmp_path, capsys):
+def test_add_resolve_title_command(tmp_path, capsys, monkeypatch):
     library = tmp_path / "library"
+    monkeypatch.setattr(
+        "paperlens.cli.resolve_input",
+        lambda value: ResolvedPaper(source="title", title=value),
+    )
 
     assert main(["add", "--library", str(library), "--resolve", "Resolved Paper Title"]) == 0
     out = capsys.readouterr().out
@@ -42,8 +47,12 @@ def test_add_resolve_title_command(tmp_path, capsys):
     assert payload["papers"][0]["title"] == "Resolved Paper Title"
 
 
-def test_add_resolve_doi_can_use_manual_title(tmp_path, capsys):
+def test_add_resolve_doi_can_use_manual_title(tmp_path, capsys, monkeypatch):
     library = tmp_path / "library"
+    monkeypatch.setattr(
+        "paperlens.cli.resolve_input",
+        lambda value: ResolvedPaper(source="doi", doi="10.1145/1234567.1234568"),
+    )
 
     assert (
         main(
@@ -94,7 +103,11 @@ def test_query_empty_library(capsys, tmp_path):
     assert "No matching papers" in out
 
 
-def test_resolve_doi_cli(capsys):
+def test_resolve_doi_cli(capsys, monkeypatch):
+    monkeypatch.setattr(
+        "paperlens.cli.resolve_input",
+        lambda value: ResolvedPaper(source="doi", doi="10.1145/1234567.1234568"),
+    )
     assert main(["resolve", "https://doi.org/10.1145/1234567.1234568"]) == 0
     out = capsys.readouterr().out
     assert "Source: doi" in out

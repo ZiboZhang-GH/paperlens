@@ -1,5 +1,7 @@
 # PaperLens
 
+[中文说明](README_CN.md)
+
 PaperLens is a planned auditable paper-reading assistant. It is designed as a
 general-purpose tool, not as a VibeResearch-specific package.
 
@@ -68,9 +70,15 @@ PYTHONPATH=src python -m paperlens resolve https://doi.org/10.1145/1234567.12345
 PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
 PYTHONPATH=src python -m paperlens add --resolve 1706.03762
 PYTHONPATH=src python -m paperlens add --resolve "Attention Is All You Need"
-PYTHONPATH=src python -m paperlens add --resolve https://doi.org/10.1145/1234567.1234568 --title "Known DOI Paper"
+PYTHONPATH=src python -m paperlens add --resolve https://doi.org/10.1145/1234567.1234568
+PYTHONPATH=src python -m paperlens fetch 1706.03762 --parse --read --mode standard
+PYTHONPATH=src python -m paperlens fetch https://example.org/open-paper.pdf --title "Known Open Paper"
 PYTHONPATH=src python -m paperlens read --paper PL-2026-0001 --mode deep --profile reviewer --venue ieee
 ```
+
+DOI and title resolution use Crossref when available. Set
+`PAPERLENS_CROSSREF_MAILTO` to join Crossref's polite API pool.
+Weak Crossref title matches are rejected and fall back to the supplied title.
 
 For remote OpenAI-compatible providers, configure a key:
 
@@ -92,7 +100,8 @@ Current accepted stage:
 - Stage 0: repository scaffold.
 - Stage 1: local library and paper record.
 - Stage 2: local PDF ingest.
-- Stage 2.5: metadata resolution and resolved add flow.
+- Stage 2.5: metadata resolution, Crossref enrichment, resolved add flow, and
+  remote PDF fetch.
 - Stage 3: parser adapter MVP with low-fidelity fallback.
 - Stage 4: quick reading scaffold with offline extractive generator.
 - Stage 5: standard six-section report scaffold with offline extractive

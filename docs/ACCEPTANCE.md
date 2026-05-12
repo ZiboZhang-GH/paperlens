@@ -127,7 +127,9 @@ Deliverables:
 - DOI and DOI URL normalization.
 - Title fallback without network access.
 - arXiv Atom API resolver.
+- Crossref DOI and title metadata resolver.
 - `paperlens add --resolve ...` flow for resolved metadata.
+- `paperlens fetch ...` flow for arXiv and direct open PDF URLs.
 
 Acceptance:
 
@@ -137,15 +139,20 @@ PYTHONPATH=src python -m paperlens resolve https://doi.org/10.1145/1234567.12345
 PYTHONPATH=src python -m paperlens resolve "Attention Is All You Need"
 PYTHONPATH=src python -m paperlens add --resolve 1706.03762
 PYTHONPATH=src python -m paperlens add --resolve "Attention Is All You Need"
+PYTHONPATH=src python -m paperlens fetch 1706.03762 --parse --read --mode standard
+PYTHONPATH=src python -m paperlens fetch https://example.org/open-paper.pdf \
+  --title "Known Open Paper"
 ```
 
 Pass criteria:
 
 - DOI and title resolution work without network access.
+- DOI and title resolution use Crossref when available.
 - arXiv resolution returns title, authors, abstract, and PDF URL when network is
   available.
 - Resolved arXiv and title inputs can be added to the library.
-- DOI inputs can be added when a title is supplied manually.
+- DOI inputs can be added with Crossref metadata or a manually supplied title.
+- Fetch downloads a PDF only when a PDF URL is available or directly supplied.
 - Network failures return clear errors.
 
 Current status: accepted.
