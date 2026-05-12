@@ -43,5 +43,6 @@ PYTHONPATH=src .venv/bin/python scripts/acceptance_smoke.py
 - Confirm `git status --short` is clean.
 - Confirm `.venv`, caches, local libraries, PDFs, and generated private reports
   are ignored or absent.
+- Confirm GitHub Actions passes on supported Python versions.
 - Review README, usage, acceptance, and release docs for private paths.
 - Tag only after tests pass from a fresh checkout or clean virtual environment.
