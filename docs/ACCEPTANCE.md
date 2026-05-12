@@ -39,11 +39,11 @@ Goal: create an independent, open-source-ready PaperLens repository.
 
 Deliverables:
 
-- Git repository initialized outside private VibeResearch source trees.
+- Git repository initialized outside private workspace source trees.
 - Python package skeleton under `src/paperlens/`.
 - CLI entry point.
 - README, license, `.gitignore`, docs, schema placeholders, and tests.
-- No VibeResearch-specific paths in package code.
+- No workspace-specific paths in package code.
 
 Acceptance:
 
@@ -357,7 +357,7 @@ Deliverables:
 
 - `paperlens export`.
 - JSON, Markdown card, wiki snippet, and shared-card formats.
-- No direct writes to VibeResearch, Obsidian, Zotero, or other external systems
+- No direct writes to Obsidian, Zotero, project wikis, or other external systems
   from the core package.
 
 Acceptance:
@@ -377,24 +377,25 @@ Pass criteria:
 Current status: implemented for `json`, `markdown-card`, `wiki-snippet`, and
 `shared-card`.
 
-## Stage 10: VibeResearch Adapter
+## Stage 10: Optional Workspace Adapter
 
-Goal: integrate PaperLens with VibeResearch as an optional adapter.
+Goal: integrate PaperLens with external research workspaces through optional
+adapters.
 
 Deliverables:
 
 - Adapter code or scripts outside the PaperLens core.
-- `PaperLensLibrary` initialization.
+- Local library initialization.
 - Project wiki snippet proposal flow.
-- Shared promotion proposal flow.
+- Shared-knowledge promotion proposal flow.
 - Confirmation gates before durable writes.
 
 Acceptance:
 
 - Candidate snippets can be generated from PaperLens exports.
 - Project `research-wiki/` writes require confirmation.
-- `shared/` writes require confirmation.
-- Complete reports remain in `PaperLensLibrary`, not project wikis.
+- Shared-knowledge writes require confirmation.
+- Complete reports remain in the local PaperLens library, not project wikis.
 
 ## Release Acceptance
 

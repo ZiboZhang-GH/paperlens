@@ -3,7 +3,7 @@
 [中文说明](README_CN.md)
 
 PaperLens is a planned auditable paper-reading assistant. It is designed as a
-general-purpose tool, not as a VibeResearch-specific package.
+general-purpose tool.
 
 The first implementation target is a local Python CLI that can:
 
@@ -114,7 +114,7 @@ Current accepted stage:
 
 Next target:
 
-- LLM/parser backend integration, then VibeResearch adapter.
+- LLM/parser backend integration, then optional external workspace adapters.
 
 See [docs/USAGE.md](docs/USAGE.md) for the local workflow,
 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for staged acceptance, and

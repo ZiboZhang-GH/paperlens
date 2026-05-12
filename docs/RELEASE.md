@@ -15,7 +15,7 @@ PYTHONPATH=src .venv/bin/python scripts/acceptance_smoke.py
 
 - Do not commit private PDFs, paper notes, reviewer manuscripts, prompts with
   private context, or generated personal libraries.
-- Do not add VibeResearch paths or project-specific wiki/shared writes to core
+- Do not add private workspace paths or project-specific wiki/shared writes to core
   package code.
 - Keep external adapters optional and explicit.
 

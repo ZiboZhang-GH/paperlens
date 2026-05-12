@@ -19,7 +19,7 @@ Optional parser backends:
 ## Create A Library
 
 ```bash
-.venv/bin/paperlens init --library ~/PaperLensLibrary
+.venv/bin/paperlens init --library ~/paperlens-library
 ```
 
 ## Add Papers
@@ -27,9 +27,9 @@ Optional parser backends:
 Metadata-only:
 
 ```bash
-.venv/bin/paperlens add --library ~/PaperLensLibrary --resolve 1706.03762
-.venv/bin/paperlens add --library ~/PaperLensLibrary --resolve "Attention Is All You Need"
-.venv/bin/paperlens add --library ~/PaperLensLibrary \
+.venv/bin/paperlens add --library ~/paperlens-library --resolve 1706.03762
+.venv/bin/paperlens add --library ~/paperlens-library --resolve "Attention Is All You Need"
+.venv/bin/paperlens add --library ~/paperlens-library \
   --resolve https://doi.org/10.1145/1234567.1234568
 ```
 
@@ -46,7 +46,7 @@ falls back to the title you supplied.
 Local PDF:
 
 ```bash
-.venv/bin/paperlens ingest --library ~/PaperLensLibrary \
+.venv/bin/paperlens ingest --library ~/paperlens-library \
   --pdf /path/to/paper.pdf \
   --title "Paper Title"
 ```
@@ -54,12 +54,12 @@ Local PDF:
 Remote PDF:
 
 ```bash
-.venv/bin/paperlens fetch --library ~/PaperLensLibrary 1706.03762
-.venv/bin/paperlens fetch --library ~/PaperLensLibrary \
+.venv/bin/paperlens fetch --library ~/paperlens-library 1706.03762
+.venv/bin/paperlens fetch --library ~/paperlens-library \
   https://example.org/open-paper.pdf \
   --title "Known Open Paper"
 
-.venv/bin/paperlens fetch --library ~/PaperLensLibrary \
+.venv/bin/paperlens fetch --library ~/paperlens-library \
   1706.03762 \
   --parse \
   --read \
@@ -69,11 +69,11 @@ Remote PDF:
 ## Parse And Read
 
 ```bash
-.venv/bin/paperlens parse --library ~/PaperLensLibrary \
+.venv/bin/paperlens parse --library ~/paperlens-library \
   --paper PL-2026-0001 \
   --backend auto
 
-.venv/bin/paperlens read --library ~/PaperLensLibrary \
+.venv/bin/paperlens read --library ~/paperlens-library \
   --paper PL-2026-0001 \
   --mode standard
 ```
@@ -81,7 +81,7 @@ Remote PDF:
 Reviewer mode:
 
 ```bash
-.venv/bin/paperlens read --library ~/PaperLensLibrary \
+.venv/bin/paperlens read --library ~/paperlens-library \
   --paper PL-2026-0001 \
   --mode deep \
   --profile reviewer \
@@ -92,9 +92,9 @@ Reviewer mode:
 ## Search And Export
 
 ```bash
-.venv/bin/paperlens query --library ~/PaperLensLibrary "attention mechanisms"
+.venv/bin/paperlens query --library ~/paperlens-library "attention mechanisms"
 
-.venv/bin/paperlens export --library ~/PaperLensLibrary \
+.venv/bin/paperlens export --library ~/paperlens-library \
   --paper PL-2026-0001 \
   --format wiki-snippet
 ```

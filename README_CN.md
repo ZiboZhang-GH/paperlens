@@ -2,8 +2,7 @@
 
 [English README](README.md)
 
-PaperLens 是一个规划中的、可审计的论文阅读助手。它被设计为通用工具，而不是
-VibeResearch 专用包。
+PaperLens 是一个规划中的、可审计的论文阅读助手。它被设计为通用工具。
 
 第一阶段实现目标是一个本地 Python CLI，可以：
 
@@ -111,7 +110,7 @@ Current accepted stage:
 
 Next target:
 
-- LLM/parser backend integration，然后是 VibeResearch adapter。
+- LLM/parser backend integration，然后是可选的外部 workspace adapters。
 
 参见 [docs/USAGE.md](docs/USAGE.md) 了解本地 workflow，
 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) 了解 staged acceptance，
