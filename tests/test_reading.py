@@ -41,6 +41,47 @@ def test_generate_standard_reading_outputs_six_sections(tmp_path):
     assert manifest["profile"] == "idea"
 
 
+def test_standard_related_work_includes_prior_context(tmp_path):
+    library = tmp_path / "library"
+    prior_pdf = tmp_path / "prior.pdf"
+    current_pdf = tmp_path / "current.pdf"
+    prior_pdf.write_bytes(b"%PDF-1.4\n(Transformer attention mechanisms improve sequence models.)\n")
+    current_pdf.write_bytes(b"%PDF-1.4\n(This paper studies attention mechanisms for comparison.)\n")
+    prior, _ = ingest_pdf(library, pdf=prior_pdf, title="Transformer Attention Mechanisms")
+    current, _ = ingest_pdf(library, pdf=current_pdf, title="Attention Mechanism Survey")
+    parse_paper(library, prior)
+    parse_paper(library, current)
+    generate_reading(library, prior, mode="quick")
+
+    generate_reading(library, current, mode="standard")
+
+    current_dir = paper_directory(library, current)
+    related = (current_dir / "report" / "04_related_work_comparison.md").read_text()
+    assert "Local PaperLens Context" in related
+    assert prior.paper_id in related
+    assert "Transformer Attention Mechanisms" in related
+
+
+def test_standard_related_work_excludes_confidential_context(tmp_path):
+    library = tmp_path / "library"
+    prior_pdf = tmp_path / "prior.pdf"
+    current_pdf = tmp_path / "current.pdf"
+    prior_pdf.write_bytes(b"%PDF-1.4\n(Private attention mechanism notes.)\n")
+    current_pdf.write_bytes(b"%PDF-1.4\n(This paper studies attention mechanisms.)\n")
+    prior, _ = ingest_pdf(library, pdf=prior_pdf, title="Private Attention Mechanism Notes")
+    current, _ = ingest_pdf(library, pdf=current_pdf, title="Attention Mechanism Survey")
+    parse_paper(library, prior)
+    parse_paper(library, current)
+    generate_reading(library, prior, mode="quick", confidential=True)
+
+    generate_reading(library, current, mode="standard")
+
+    current_dir = paper_directory(library, current)
+    related = (current_dir / "report" / "04_related_work_comparison.md").read_text()
+    assert prior.paper_id not in related
+    assert "No prior PaperLens context found." in related
+
+
 def test_generate_deep_reviewer_confidential_outputs_profile_artifacts(tmp_path):
     pdf = tmp_path / "sample.pdf"
     pdf.write_bytes(b"%PDF-1.4\n(Hello from a minimal sample paper body.)\n")

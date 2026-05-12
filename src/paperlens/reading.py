@@ -14,6 +14,7 @@ from typing import Any
 
 from paperlens.library import PaperRecord, paper_directory
 from paperlens.llm import complete
+from paperlens.search import query_library
 
 
 STANDARD_SECTIONS = [
@@ -109,7 +110,16 @@ def generate_reading(
         )
     )
     if mode in {"standard", "deep"}:
-        outputs.extend(_write_standard(paper_dir, record, document, profile=profile, warnings=warnings))
+        outputs.extend(
+            _write_standard(
+                library,
+                paper_dir,
+                record,
+                document,
+                profile=profile,
+                warnings=warnings,
+            )
+        )
     if mode == "deep":
         outputs.extend(
             _write_deep(
@@ -189,6 +199,7 @@ def _write_quick(
 
 
 def _write_standard(
+    library: Path,
     paper_dir: Path,
     record: PaperRecord,
     document: dict[str, Any],
@@ -201,10 +212,12 @@ def _write_standard(
     text = str(document.get("text", "")).strip()
     excerpt = _excerpt(text, max_chars=1200)
     evidence = _evidence_pointer(document) or "not found"
+    related_context = _related_context_markdown(library, record)
     outputs: list[str] = []
     full_parts = [f"# Standard Report: {record.title}\n"]
 
     for filename, title in STANDARD_SECTIONS:
+        section_related_context = related_context if filename == "04_related_work_comparison.md" else ""
         body = _section_body(
             title=title,
             record=record,
@@ -212,6 +225,7 @@ def _write_standard(
             excerpt=excerpt,
             evidence=evidence,
             warnings=warnings,
+            related_context=section_related_context,
         )
         (report_dir / filename).write_text(body, encoding="utf-8")
         outputs.append(f"report/{filename}")
@@ -231,7 +245,11 @@ def _section_body(
     excerpt: str,
     evidence: str,
     warnings: list[str],
+    related_context: str = "",
 ) -> str:
+    related_block = ""
+    if related_context:
+        related_block = "## Local PaperLens Context\n\n" f"{related_context}\n\n"
     return (
         f"# {title}\n\n"
         f"- Paper ID: `{record.paper_id}`\n"
@@ -242,6 +260,7 @@ def _section_body(
         "analysis is configured. Treat it as a placeholder, not as a final "
         "interpretive reading.\n\n"
         f"{excerpt or 'unclear'}\n\n"
+        f"{related_block}"
         "## Evidence\n\n"
         f"{evidence}\n\n"
         "## Missing Analysis\n\n"
@@ -250,6 +269,21 @@ def _section_body(
         "- Minimum length enforcement: pending LLM backend\n\n"
         "## Warnings\n\n"
         f"{_warnings_markdown(warnings)}"
+    )
+
+
+def _related_context_markdown(library: Path, record: PaperRecord) -> str:
+    query = " ".join([record.title, record.abstract, " ".join(record.tags)]).strip()
+    results = [
+        result
+        for result in query_library(library, query, limit=6, include_confidential=False)
+        if result.paper_id != record.paper_id
+    ][:5]
+    if not results:
+        return "No prior PaperLens context found."
+    return "\n".join(
+        f"- `{result.paper_id}` {result.title} ({result.reason})"
+        for result in results
     )
 
 

@@ -273,7 +273,8 @@ Pass criteria:
 - Private/confidential records are excluded unless explicitly included.
 
 Current status: implemented with lightweight keyword search over records and
-paper cards. Embedding search and prior-paper context injection remain deferred.
+paper cards. Standard related-work reports inject matching prior-paper context
+and exclude confidential cards by default. Embedding search remains deferred.
 
 ## Stage 7: Deep and Analysis Profiles
 

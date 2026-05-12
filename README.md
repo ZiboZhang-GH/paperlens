@@ -96,7 +96,7 @@ Current accepted stage:
 - Stage 4: quick reading scaffold with offline extractive generator.
 - Stage 5: standard six-section report scaffold with offline extractive
   generator.
-- Stage 6: lightweight local keyword query over records and paper cards.
+- Stage 6: lightweight local query with related-work context injection.
 - Stage 7: deep/profile scaffolds with confidential search exclusion.
 - Stage 8: offline rubric registry scaffold.
 - Stage 9: export contract for JSON, Markdown card, wiki snippet, and shared
