@@ -21,6 +21,7 @@ python -m compileall src tests
 PYTHONPATH=src python -m paperlens --version
 PYTHONPATH=src python -m paperlens modes
 PYTHONPATH=src python -m paperlens schemas
+PYTHONPATH=src python scripts/acceptance_smoke.py
 ```
 
 If `pytest` is installed:
